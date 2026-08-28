@@ -7,7 +7,10 @@ import {
   Leadership,
   CurrentStatusItem,
   SiteSettings,
-  ContactMessage
+  ContactMessage,
+  TieredSkillGroup,
+  BlogPost,
+  CaseStudyDeepDive
 } from '@/types';
 import {
   INITIAL_PROFILE,
@@ -17,9 +20,13 @@ import {
   INITIAL_CERTIFICATIONS,
   INITIAL_LEADERSHIP,
   INITIAL_CURRENT_STATUS,
-  INITIAL_SITE_SETTINGS
+  INITIAL_SITE_SETTINGS,
+  TIERED_SKILL_GROUPS,
+  FEATURED_CASE_STUDIES,
+  INITIAL_BLOG_POSTS
 } from './seed-data';
 import { createClient } from './supabase/client';
+
 
 export async function getProfile(): Promise<Profile> {
   const supabase = createClient();
@@ -152,6 +159,22 @@ export async function getSiteSettings(): Promise<SiteSettings> {
   return INITIAL_SITE_SETTINGS;
 }
 
+export async function getTieredSkills(): Promise<TieredSkillGroup[]> {
+  return TIERED_SKILL_GROUPS;
+}
+
+export async function getFeaturedCaseStudies(): Promise<CaseStudyDeepDive[]> {
+  return FEATURED_CASE_STUDIES;
+}
+
+export async function getCaseStudyBySlug(slug: string): Promise<CaseStudyDeepDive | null> {
+  return FEATURED_CASE_STUDIES.find((c) => c.slug === slug) || null;
+}
+
+export async function getBlogPosts(): Promise<BlogPost[]> {
+  return INITIAL_BLOG_POSTS;
+}
+
 export async function saveContactMessage(msg: { name: string; email: string; message: string }): Promise<{ success: boolean; error?: string }> {
   const supabase = createClient();
   if (supabase) {
@@ -167,3 +190,4 @@ export async function saveContactMessage(msg: { name: string; email: string; mes
   // If Supabase not connected yet, simulate successful receipt for smooth offline demonstration
   return { success: true };
 }
+

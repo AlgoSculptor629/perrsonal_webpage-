@@ -119,3 +119,54 @@ export interface ContactMessage {
   created_at?: string;
   read?: boolean;
 }
+
+export interface TieredSkillGroup {
+  tier: 'Tier 1: Expert' | 'Tier 2: Strong' | 'Tier 3: Proficient';
+  tagline: string;
+  skills: {
+    name: string;
+    specialization?: string;
+    icon?: string;
+  }[];
+}
+
+export interface BlogPost {
+  id: string;
+  slug: string;
+  title: string;
+  subtitle: string;
+  excerpt: string;
+  content?: string;
+  category: string;
+  readTime: string;
+  publishedDate: string;
+  tags: string[];
+  externalUrl?: string;
+}
+
+export interface CaseStudyDeepDive {
+  id: string;
+  title: string;
+  subtitle: string;
+  slug: string;
+  problem: string;
+  problemConstraints: string[];
+  approach: string;
+  architectureDiagram: string;
+  tradeoffs: {
+    decision: string;
+    chosen: string;
+    alternative: string;
+    rationale: string;
+  }[];
+  metrics: {
+    label: string;
+    value: string;
+    description: string;
+  }[];
+  postMortem: string;
+  technologies: string[];
+  liveUrl?: string;
+  githubUrl?: string;
+}
+
