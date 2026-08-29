@@ -23,36 +23,46 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const router = useRouter();
   const [mounted, setMounted] = useState(false);
   const [authenticated, setAuthenticated] = useState<boolean>(false);
+  const [checkingAuth, setCheckingAuth] = useState(true);
 
   useEffect(() => {
     setMounted(true);
-    
-    // Verify authentication with server-side session check
+
+    let active = true;
+
     const verifyAuth = async () => {
       try {
-        const response = await fetch('/api/auth/me');
-        
+        const response = await fetch('/api/auth/me', { cache: 'no-store' });
+
+        if (!active) return;
+
         if (response.ok) {
-          // User is authenticated
           setAuthenticated(true);
         } else {
-          // Not authenticated (401 or other error)
           setAuthenticated(false);
-          // Redirect to login if not on login page
           if (pathname !== '/admin/login') {
             router.push('/admin/login');
           }
         }
       } catch (err) {
         console.error('Auth verification failed:', err);
+        if (!active) return;
         setAuthenticated(false);
         if (pathname !== '/admin/login') {
           router.push('/admin/login');
+        }
+      } finally {
+        if (active) {
+          setCheckingAuth(false);
         }
       }
     };
 
     verifyAuth();
+
+    return () => {
+      active = false;
+    };
   }, [pathname, router]);
 
   const handleLogout = async () => {
@@ -65,6 +75,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       console.error('Logout error:', err);
     } finally {
       setAuthenticated(false);
+      setCheckingAuth(false);
       router.push('/admin/login');
     }
   };
@@ -77,8 +88,45 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     );
   }
 
-  // If user is on /admin/login or not yet authenticated, render the login form directly
-  if (pathname === '/admin/login' || !authenticated) {
+  if (pathname === '/admin/login') {
+    return <AdminLoginPage />;
+  }
+
+  if (checkingAuth) {
+    return (
+      <div className="min-h-screen bg-[#050608] text-[#EDEDED] flex flex-col md:flex-row">
+        <aside className="w-full md:w-64 bg-[#090A0F] border-r border-white/[0.08] p-5 flex flex-col justify-between shrink-0">
+          <div>
+            <div className="flex items-center gap-2.5 mb-8 pb-4 border-b border-white/[0.06]">
+              <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-cyan-500 to-purple-600 animate-pulse" />
+              <div className="space-y-2">
+                <div className="w-20 h-2.5 rounded bg-white/10" />
+                <div className="w-24 h-2 rounded bg-cyan-500/20" />
+              </div>
+            </div>
+            <div className="space-y-2">
+              {[...Array(6)].map((_, index) => (
+                <div key={index} className="h-10 rounded-xl bg-white/[0.03] animate-pulse" />
+              ))}
+            </div>
+          </div>
+        </aside>
+
+        <main className="flex-1 p-6 sm:p-10">
+          <div className="space-y-8 animate-pulse">
+            <div className="h-12 w-72 rounded-xl bg-white/[0.05]" />
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              {[...Array(4)].map((_, index) => (
+                <div key={index} className="h-28 rounded-2xl bg-white/[0.04]" />
+              ))}
+            </div>
+          </div>
+        </main>
+      </div>
+    );
+  }
+
+  if (!authenticated) {
     return <AdminLoginPage />;
   }
 

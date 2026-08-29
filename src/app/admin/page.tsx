@@ -24,13 +24,36 @@ export default function AdminDashboardPage() {
 
   useEffect(() => {
     async function load() {
-      const [pData, sData] = await Promise.all([getProjects(), getSemesters()]);
+      const [pResult, sResult] = await Promise.allSettled([getProjects(), getSemesters()]);
+
+      const pData = pResult.status === 'fulfilled' ? pResult.value : [];
+      const sData = sResult.status === 'fulfilled' ? sResult.value : [];
+
       setProjects(pData);
       setSemesters(sData);
       setLoading(false);
     }
+
     load();
   }, []);
+
+  if (loading) {
+    return (
+      <div className="space-y-8 animate-pulse">
+        <div className="h-16 rounded-2xl bg-white/[0.04] border border-white/[0.06]" />
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {[...Array(4)].map((_, index) => (
+            <div key={index} className="h-28 rounded-2xl bg-white/[0.04] border border-white/[0.06]" />
+          ))}
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-4">
+          {[...Array(3)].map((_, index) => (
+            <div key={index} className="h-44 rounded-2xl bg-white/[0.04] border border-white/[0.06]" />
+          ))}
+        </div>
+      </div>
+    );
+  }
 
   const completedProjects = projects.filter((p) => p.status === 'completed').length;
   const inProgressProjects = projects.filter((p) => p.status === 'in_progress').length;
