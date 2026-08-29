@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
+import { createClient } from '@/lib/supabase/client';
 import {
   LayoutDashboard,
   FolderGit2,
@@ -25,18 +26,47 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
   useEffect(() => {
     setMounted(true);
-    const authStatus = localStorage.getItem('aryan_admin_auth');
-    if (authStatus === 'true') {
-      setAuthenticated(true);
-    } else {
-      setAuthenticated(false);
-    }
-  }, [pathname]);
+    
+    // Verify authentication with server-side session check
+    const verifyAuth = async () => {
+      try {
+        const response = await fetch('/api/auth/me');
+        
+        if (response.ok) {
+          // User is authenticated
+          setAuthenticated(true);
+        } else {
+          // Not authenticated (401 or other error)
+          setAuthenticated(false);
+          // Redirect to login if not on login page
+          if (pathname !== '/admin/login') {
+            router.push('/admin/login');
+          }
+        }
+      } catch (err) {
+        console.error('Auth verification failed:', err);
+        setAuthenticated(false);
+        if (pathname !== '/admin/login') {
+          router.push('/admin/login');
+        }
+      }
+    };
 
-  const handleLogout = () => {
-    localStorage.removeItem('aryan_admin_auth');
-    setAuthenticated(false);
-    router.push('/admin/login');
+    verifyAuth();
+  }, [pathname, router]);
+
+  const handleLogout = async () => {
+    try {
+      const supabase = createClient();
+      if (supabase) {
+        await supabase.auth.signOut();
+      }
+    } catch (err) {
+      console.error('Logout error:', err);
+    } finally {
+      setAuthenticated(false);
+      router.push('/admin/login');
+    }
   };
 
   if (!mounted) {

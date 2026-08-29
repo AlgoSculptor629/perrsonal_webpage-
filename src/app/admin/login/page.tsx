@@ -17,30 +17,38 @@ export default function AdminLoginPage() {
     setLoading(true);
     setError(null);
 
-    // 1. Check if Supabase Auth is enabled
-    const supabase = createClient();
-    if (supabase && email.trim()) {
-      try {
-        const { error: sbError } = await supabase.auth.signInWithPassword({
-          email: email.trim(),
-          password: password.trim(),
-        });
-        if (!sbError) {
-          localStorage.setItem('aryan_admin_auth', 'true');
-          router.push('/admin');
-          return;
-        }
-      } catch {
-        // Fallback to master passcode
-      }
+    if (!email.trim() || !password.trim()) {
+      setError('Please enter both email and password.');
+      setLoading(false);
+      return;
     }
 
-    // 2. Master Admin Passcode (Aryan's quick secure access)
-    if (password === 'aryan2025' || password === 'admin' || password === 'aryan') {
-      localStorage.setItem('aryan_admin_auth', 'true');
+    // Authenticate via Supabase Auth
+    const supabase = createClient();
+    if (!supabase) {
+      setError('Authentication service is not available. Please try again.');
+      setLoading(false);
+      return;
+    }
+
+    try {
+      const { error: sbError } = await supabase.auth.signInWithPassword({
+        email: email.trim(),
+        password: password.trim(),
+      });
+
+      if (sbError) {
+        setError(`Authentication failed: ${sbError.message}`);
+        setLoading(false);
+        return;
+      }
+
+      // Supabase has created the session in cookies
+      // Redirect to admin dashboard
       router.push('/admin');
-    } else {
-      setError('Invalid admin credentials. Please enter the valid master passcode or Supabase login.');
+    } catch (err) {
+      console.error('Login error:', err);
+      setError('An unexpected error occurred. Please try again.');
       setLoading(false);
     }
   };
@@ -75,27 +83,28 @@ export default function AdminLoginPage() {
         <form onSubmit={handleLogin} className="space-y-4">
           <div>
             <label className="block text-xs font-mono text-zinc-400 uppercase mb-1.5">
-              Admin Email (Optional for Supabase)
+              Admin Email
             </label>
             <input
               type="email"
+              required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="svgaryankushwaha9737@gmail.com"
+              placeholder="your-admin-email@example.com"
               className="w-full px-4 py-2.5 rounded-xl bg-black/40 border border-white/[0.1] text-xs font-mono text-white placeholder-zinc-600 outline-none focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 transition-all"
             />
           </div>
 
           <div>
             <label className="block text-xs font-mono text-zinc-400 uppercase mb-1.5">
-              Master Passcode / Password
+              Admin Password
             </label>
             <input
               type="password"
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="Enter your master passcode"
+              placeholder="Enter your admin password"
               className="w-full px-4 py-2.5 rounded-xl bg-black/40 border border-white/[0.1] text-xs font-mono text-white placeholder-zinc-600 outline-none focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 transition-all"
             />
           </div>
@@ -121,7 +130,7 @@ export default function AdminLoginPage() {
 
         <div className="mt-6 pt-4 border-t border-white/[0.06] text-center">
           <span className="text-[11px] font-mono text-zinc-500">
-            Protected via Supabase Auth & Master Cryptographic Key
+            Secured via Supabase Authentication
           </span>
         </div>
       </div>

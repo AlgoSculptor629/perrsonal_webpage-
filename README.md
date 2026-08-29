@@ -114,7 +114,6 @@ NEXT_PUBLIC_SUPABASE_URL=
 NEXT_PUBLIC_SUPABASE_ANON_KEY=
 SUPABASE_SERVICE_ROLE_KEY=
 GEMINI_API_KEY=
-ADMIN_SECRET_KEY=
 ```
 
 > Never commit `.env.local` or expose secret API keys publicly.
